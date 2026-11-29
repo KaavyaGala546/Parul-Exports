@@ -54,22 +54,6 @@ export default function Footer() {
       </svg>
 
       <div className="footer-container">
-        {/* ── CTA strip ─────────────────────────────────── */}
-        <div className="footer-cta-strip">
-          <div>
-            <p className="footer-cta-strip__eyebrow">Partner with a Star Export House</p>
-            <h2 className="footer-cta-strip__title">Let’s ship quality to your market.</h2>
-          </div>
-          <div className="footer-cta-strip__actions">
-            <Link to="/contact" className="f-btn f-btn--solid">
-              Get a Quote <Svg>{I.arrow}</Svg>
-            </Link>
-            <a href={PHONES[0].href} className="f-btn f-btn--ghost">
-              <Svg>{I.phone}</Svg> Call Us
-            </a>
-          </div>
-        </div>
-
         {/* ── Columns ───────────────────────────────────── */}
         <div className="footer-grid">
           <div className="footer-brand">

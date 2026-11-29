@@ -47,68 +47,6 @@
   flex-shrink: 0;
 }
 
-/* Buttons */
-.f-btn {
-  display: inline-flex;
-  align-items: center;
-  gap: 10px;
-  padding: 13px 26px;
-  border-radius: 999px;
-  font-family: 'Barlow Condensed', sans-serif;
-  font-weight: 700;
-  font-size: 1.05rem;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  transition: transform 0.25s ease, background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
-}
-
-.f-btn--solid { background: var(--f-gold); color: #2A1608; }
-.f-btn--solid:hover { background: #FFBC52; transform: translateY(-2px); }
-.f-btn--solid .f-ico { transition: transform 0.25s ease; }
-.f-btn--solid:hover .f-ico { transform: translateX(3px); }
-
-.f-btn--ghost { border: 1.5px solid rgba(251, 243, 228, 0.4); color: var(--f-cream); }
-.f-btn--ghost:hover { border-color: var(--f-gold); color: var(--f-gold); transform: translateY(-2px); }
-
-/* ── CTA strip ──────────────────────────────────────────── */
-.footer-cta-strip {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 24px 40px;
-  flex-wrap: wrap;
-  padding: clamp(22px, 3vw, 30px) clamp(22px, 3.5vw, 40px);
-  border: 1px solid var(--f-line);
-  border-radius: 18px;
-  background:
-    linear-gradient(100deg, rgba(242, 169, 59, 0.12), rgba(242, 169, 59, 0.02) 60%);
-  margin-bottom: clamp(44px, 5vw, 64px);
-}
-
-.footer-cta-strip__eyebrow {
-  font-family: 'Barlow Condensed', sans-serif;
-  font-weight: 700;
-  font-size: 0.9rem;
-  letter-spacing: 0.2em;
-  text-transform: uppercase;
-  color: var(--f-gold);
-  margin-bottom: 6px;
-}
-
-.footer-cta-strip__title {
-  font-family: 'DM Serif Display', Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(1.6rem, 2.8vw, 2.3rem);
-  line-height: 1.1;
-  color: var(--f-cream);
-}
-
-.footer-cta-strip__actions {
-  display: flex;
-  gap: 12px;
-  flex-wrap: wrap;
-}
-
 /* ── Grid ───────────────────────────────────────────────── */
 .footer-grid {
   display: grid;
@@ -430,16 +368,8 @@ a.f-item__value:hover { color: var(--f-gold); }
   .footer-lockup__name { font-size: 1.4rem; }
   .footer-lockup__tag { font-size: 0.53rem; }
   .footer-lockup__logo { height: 50px; }
-  .footer-cta-strip__actions { width: 100%; }
-  .f-btn { flex: 1; justify-content: center; }
   .footer-bottom { flex-direction: column; text-align: center; }
   .footer-legal { flex-wrap: wrap; justify-content: center; gap: 14px 22px; }
-}
-
-/* ─── Phones: full-width stacked CTA buttons ─────────────── */
-@media (max-width: 600px) {
-  .footer-cta-strip__actions { flex-direction: column; width: 100%; }
-  .f-btn { width: 100%; justify-content: center; white-space: nowrap; }
 }
 
 /* ─── Phones: natural-size torn edge on the footer too ───── */
