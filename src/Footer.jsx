@@ -83,7 +83,7 @@ export default function Footer() {
                     <circle cx="17.4" cy="6.6" r="1.2" fill="currentColor" />
                   </svg>
                 </a>
-                <a href="#" target="_blank" rel="noreferrer" aria-label="Facebook" className="footer-social__fb">
+                <a href="https://www.facebook.com/pages/PARUL%20Exports/100758755858826/" target="_blank" rel="noreferrer" aria-label="Parul Exports on Facebook" className="footer-social__fb">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <path fill="currentColor" d="M13.6 21.5v-8.2h2.8l.4-3.3h-3.2V7.9c0-.9.3-1.6 1.6-1.6h1.7V3.4c-.3 0-1.3-.1-2.5-.1-2.5 0-4.2 1.5-4.2 4.3V10H7.4v3.3h2.8v8.2h3.4Z" />
                   </svg>
