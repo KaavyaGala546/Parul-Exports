@@ -5,6 +5,7 @@ import About from './pages/About';
 import Products from './pages/Products';
 import Contact from './pages/Contact';
 import Footer from './Footer';
+import WhatsAppButton from './WhatsAppButton';
 import './App.css';
 
 function NavWrapper() {
@@ -47,6 +48,7 @@ function App() {
         <Route path="/contact" element={<Contact />} />
       </Routes>
       <Footer />
+      <WhatsAppButton />
     </BrowserRouter>
   );
 }
