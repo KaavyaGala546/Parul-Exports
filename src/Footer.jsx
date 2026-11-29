@@ -76,7 +76,7 @@ export default function Footer() {
               </div>
 
               <div className="footer-social" aria-label="Social media">
-                <a href="#" target="_blank" rel="noreferrer" aria-label="Instagram" className="footer-social__ig">
+                <a href="https://www.instagram.com/parul_exports/" target="_blank" rel="noreferrer" aria-label="Parul Exports on Instagram" className="footer-social__ig">
                   <svg viewBox="0 0 24 24" aria-hidden="true">
                     <rect x="3" y="3" width="18" height="18" rx="5" fill="none" stroke="currentColor" strokeWidth="1.9" />
                     <circle cx="12" cy="12" r="4.2" fill="none" stroke="currentColor" strokeWidth="1.9" />
