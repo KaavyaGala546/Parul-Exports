@@ -51,6 +51,137 @@ const tornPath = (() => {
   return d + ' L1440 22 L1440 60 Z';
 })();
 
+const INTERVAL = 4000; // ms between automatic slides
+
+// Time-based product carousel: auto-advances, loops, pauses on hover/focus/hidden tab,
+// waits longer after manual use, swipeable, and respects reduced-motion settings.
+function ProductCarousel({ items }) {
+  const trackRef = useRef(null);
+  const holdUntil = useRef(0);
+  const [index, setIndex] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const [reduceMotion] = useState(
+    () => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches,
+  );
+
+  const metrics = () => {
+    const track = trackRef.current;
+    const card = track?.children[0];
+    if (!track || !card) return { step: 1, perView: 1, max: 0 };
+    const gap = parseFloat(getComputedStyle(track).columnGap) || 0;
+    const step = card.offsetWidth + gap;
+    const perView = Math.max(1, Math.round((track.clientWidth + gap) / step));
+    return { step, perView, max: Math.max(0, items.length - perView) };
+  };
+
+  const goTo = (i, { manual = false } = {}) => {
+    const track = trackRef.current;
+    if (!track) return;
+    const { step, max } = metrics();
+    const target = i > max ? 0 : i < 0 ? max : i;
+    track.scrollTo({ left: target * step, behavior: reduceMotion ? 'auto' : 'smooth' });
+    setIndex(target);
+    if (manual) holdUntil.current = Date.now() + INTERVAL * 2;
+  };
+
+  // How many cards fit at once (3 desktop / 2 tablet / 1 phone), kept in sync on resize
+  const [perView, setPerView] = useState(1);
+  useEffect(() => {
+    const track = trackRef.current;
+    if (!track) return undefined;
+    const ro = new ResizeObserver(() => setPerView(metrics().perView));
+    ro.observe(track);
+    return () => ro.disconnect();
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
+  // Keep the counter in sync when the visitor swipes / scrolls
+  const onScroll = () => {
+    const { step } = metrics();
+    setIndex(Math.round(trackRef.current.scrollLeft / step));
+  };
+
+  // The timer
+  useEffect(() => {
+    if (reduceMotion || paused) return undefined;
+    const id = setInterval(() => {
+      if (document.hidden || Date.now() < holdUntil.current) return;
+      setIndex((i) => {
+        const { step, max } = metrics();
+        const next = i >= max ? 0 : i + 1;
+        trackRef.current?.scrollTo({ left: next * step, behavior: 'smooth' });
+        return next;
+      });
+    }, INTERVAL);
+    return () => clearInterval(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [paused, reduceMotion, items]);
+
+  const last = Math.min(items.length, index + perView);
+  const pad = (n) => String(n).padStart(2, '0');
+
+  return (
+    <div
+      className={`pr-carousel${paused ? ' is-paused' : ''}`}
+      onMouseEnter={() => setPaused(true)}
+      onMouseLeave={() => setPaused(false)}
+      onFocus={() => setPaused(true)}
+      onBlur={(e) => { if (!e.currentTarget.contains(e.relatedTarget)) setPaused(false); }}
+      aria-roledescription="carousel"
+      aria-label="Our products"
+    >
+      <div
+        className="pr-track"
+        ref={trackRef}
+        onScroll={onScroll}
+        onPointerDown={() => { holdUntil.current = Date.now() + INTERVAL * 2; }}
+        aria-live="off"
+      >
+        {items.map((p, i) => (
+          <article
+            className="pr-card"
+            key={p.name}
+            role="group"
+            aria-roledescription="slide"
+            aria-label={`${i + 1} of ${items.length}: ${p.name}`}
+          >
+            <div className="pr-card__media">
+              <img src={p.img} alt={p.name} loading="lazy" />
+            </div>
+            <div className="pr-card__body">
+              <p className="pr-card__group">{p.group}</p>
+              <h3 className="pr-card__name">{p.name}</h3>
+              <p className="pr-card__desc">{p.desc}</p>
+              <Link to={`/contact?product=${encodeURIComponent(p.inquiry)}`} className="pr-card__link">
+                Enquire <span aria-hidden="true">→</span>
+              </Link>
+            </div>
+          </article>
+        ))}
+      </div>
+
+      <div className="pr-controls">
+        <p className="pr-count" aria-live="polite">
+          <strong>{pad(index + 1)}{last > index + 1 ? `–${pad(last)}` : ''}</strong> / {pad(items.length)}
+        </p>
+        <div className="pr-progress" aria-hidden="true">
+          {!reduceMotion && items.length > perView && (
+            <span key={`${index}-${items.length}`} style={{ animationDuration: `${INTERVAL}ms` }} />
+          )}
+        </div>
+        <div className="pr-arrows">
+          <button type="button" className="pr-arrow" onClick={() => goTo(index - 1, { manual: true })} aria-label="Previous products">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 18l-6-6 6-6" /></svg>
+          </button>
+          <button type="button" className="pr-arrow" onClick={() => goTo(index + 1, { manual: true })} aria-label="Next products">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6" /></svg>
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function Products() {
   const pageRef = useRef(null);
   const [filter, setFilter] = useState('All');
@@ -77,7 +208,7 @@ export default function Products() {
 
   // Gentle fade-in whenever the filter changes
   useEffect(() => {
-    gsap.fromTo('.pr-card', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.05, ease: 'power2.out' });
+    gsap.fromTo('.pr-track', { opacity: 0 }, { opacity: 1, duration: 0.5, ease: 'power2.out' });
   }, [filter]);
 
   return (
@@ -129,23 +260,8 @@ export default function Products() {
             })}
           </div>
 
-          <div className="pr-grid">
-            {visible.map((p) => (
-              <article className="pr-card" key={p.name}>
-                <div className="pr-card__media">
-                  <img src={p.img} alt={p.name} loading="lazy" />
-                </div>
-                <div className="pr-card__body">
-                  <p className="pr-card__group">{p.group}</p>
-                  <h3 className="pr-card__name">{p.name}</h3>
-                  <p className="pr-card__desc">{p.desc}</p>
-                  <Link to={`/contact?product=${encodeURIComponent(p.inquiry)}`} className="pr-card__link">
-                    Enquire <span aria-hidden="true">→</span>
-                  </Link>
-                </div>
-              </article>
-            ))}
-          </div>
+          {/* key resets the carousel to the first card whenever the filter changes */}
+          <ProductCarousel key={filter} items={visible} />
         </div>
       </section>
 
