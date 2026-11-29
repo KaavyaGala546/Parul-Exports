@@ -1,0 +1,269 @@
+/* ═══════════════════════════════════════════════════════════
+   HOME
+   ═══════════════════════════════════════════════════════════ */
+.pe-home {
+  --pe-gold: #F2A93B;
+  --pe-rust: #B5462A;
+  --pe-cream: #FBF3E4;
+  --pe-paper: #F3EADB;
+  --pe-ink: #16110D;
+  --pe-serif: 'DM Serif Display', Georgia, serif;
+  --pe-cond: 'Barlow Condensed', sans-serif;
+  --pe-sans: 'Barlow', sans-serif;
+  --pe-hand: 'Kalam', cursive;
+  width: 100%;
+  background: var(--pe-paper);
+  display: flow-root; /* keep child margins inside the paper background */
+}
+
+/* space under the last strip so the footer's torn edge tears out of paper, not the strip */
+.pe-home > .product-scroller:last-child { margin-bottom: 48px; }
+
+/* ─── Hero ─────────────────────────────────────────────── */
+.pe-hero {
+  position: relative;
+  /* full screen + the torn edge, so the tear only appears on scroll */
+  min-height: calc(100vh + 44px);
+  min-height: calc(100svh + 44px);
+  padding-bottom: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  background: #1A110B;
+  color: var(--pe-cream);
+  text-align: center;
+}
+
+.pe-hero__bg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.pe-hero__shade {
+  position: absolute;
+  inset: 0;
+  background:
+    linear-gradient(to bottom, rgba(18, 11, 6, 0.55) 0%, rgba(18, 11, 6, 0.35) 35%, rgba(18, 11, 6, 0.75) 100%),
+    radial-gradient(ellipse at 50% 45%, rgba(18, 11, 6, 0.25), rgba(18, 11, 6, 0.6) 75%);
+}
+
+.pe-hero__content {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  max-width: 1200px;
+  padding: 96px 16px 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.pe-lockup {
+  display: flex;
+  align-items: stretch;
+  gap: clamp(14px, 2vw, 28px);
+  font-weight: 400;
+  filter: drop-shadow(0 8px 30px rgba(0, 0, 0, 0.45));
+}
+
+.pe-lockup__logo {
+  height: clamp(84px, 13vw, 190px);
+  width: auto;
+  flex-shrink: 0;
+}
+
+.pe-lockup__text {
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  text-align: left;
+  padding-bottom: 0.2em;
+}
+
+.pe-lockup__name {
+  font-family: 'Outfit', sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.1rem, 6.6vw, 6.2rem);
+  line-height: 0.95;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: #29A8EA;
+  white-space: nowrap;
+}
+
+.pe-lockup__tag {
+  margin-top: 0.15em;
+  font-family: 'Outfit', sans-serif;
+  font-weight: 600;
+  font-size: clamp(0.8rem, 2.55vw, 2.4rem);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: #7CC544;
+  white-space: nowrap;
+  text-align: justify;
+  text-align-last: justify;
+}
+
+/* Star Export House seal, centred under the lockup */
+.pe-seal {
+  display: flex;
+  align-items: center;
+  gap: clamp(14px, 2vw, 24px);
+  margin-top: clamp(32px, 6vh, 56px);
+}
+
+.pe-seal__line {
+  width: clamp(48px, 10vw, 140px);
+  height: 1px;
+  background: linear-gradient(to var(--dir, right), transparent, rgba(242, 169, 59, 0.85));
+}
+
+.pe-seal__line:last-child { --dir: left; }
+
+.pe-seal__badge {
+  width: clamp(104px, 9.5vw, 136px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: #FFFFFF;
+  padding: 5px;
+  box-shadow:
+    0 0 0 3px var(--pe-gold),
+    0 0 0 9px rgba(242, 169, 59, 0.18),
+    0 14px 36px rgba(0, 0, 0, 0.5);
+}
+
+.pe-seal__badge img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 50%;
+}
+
+/* Torn paper edge */
+.pe-hero__torn {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  width: 100%;
+  height: 44px;
+  z-index: 3;
+}
+
+.pe-hero__torn-shadow { fill: rgba(255, 255, 255, 0.85); }
+.pe-hero__torn-paper { fill: var(--pe-paper); }
+
+/* ─── About (cream paper) ──────────────────────────────── */
+.pe-about {
+  position: relative;
+  overflow: hidden;
+  background: var(--pe-paper);
+  color: var(--pe-ink);
+  padding: clamp(60px, 9vw, 120px) 0 clamp(70px, 9vw, 120px);
+}
+
+.pe-about__ornament {
+  position: absolute;
+  top: clamp(24px, 4vw, 48px);
+  left: 50%;
+  width: 68px;
+  height: 68px;
+  transform: translateX(-50%);
+  color: #D9A08A;
+  opacity: 0.8;
+}
+
+.pe-about__inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  align-items: center;
+  gap: clamp(32px, 5vw, 80px);
+  padding-left: clamp(20px, 6vw, 100px);
+}
+
+.pe-about__text { padding-top: 40px; max-width: 640px; }
+
+.pe-about__title {
+  font-family: var(--pe-serif);
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.2vw, 4.6rem);
+  line-height: 1.02;
+  color: var(--pe-ink);
+  margin-bottom: clamp(22px, 3vw, 36px);
+}
+
+.pe-about__lead {
+  font-family: var(--pe-sans);
+  font-weight: 500;
+  font-size: clamp(1.05rem, 1.35vw, 1.2rem);
+  line-height: 1.6;
+  color: var(--pe-ink);
+  margin-bottom: 18px;
+}
+
+.pe-about__body {
+  font-family: var(--pe-sans);
+  font-size: 1rem;
+  line-height: 1.65;
+  color: #4E453D;
+  margin-bottom: 26px;
+}
+
+.pe-about__link {
+  font-family: var(--pe-cond);
+  font-weight: 700;
+  font-size: 1.05rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--pe-rust);
+  border-bottom: 2px solid currentColor;
+  padding-bottom: 2px;
+}
+
+.pe-about__media {
+  position: relative;
+  justify-self: end;
+  width: 100%;
+  max-width: 560px;
+  margin-right: -60px;
+  isolation: isolate;
+}
+
+.pe-about__media img {
+  width: 100%;
+  aspect-ratio: 1;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 24px 60px rgba(60, 30, 10, 0.25);
+}
+
+.pe-about__dot {
+  position: absolute;
+  left: -2%;
+  bottom: -6%;
+  width: 26%;
+  aspect-ratio: 1;
+  border-radius: 50%;
+  background: var(--pe-gold);
+  z-index: -1;
+}
+
+/* ─── Responsive ───────────────────────────────────────── */
+@media (max-width: 860px) {
+  .pe-hero__content { padding: 80px 16px 24px; }
+  .pe-seal__badge { width: 92px; }
+
+  .pe-about__inner {
+    grid-template-columns: 1fr;
+    padding: 0 16px;
+  }
+  .pe-about__media {
+    justify-self: center;
+    max-width: 380px;
+    margin: 0;
+  }
+}

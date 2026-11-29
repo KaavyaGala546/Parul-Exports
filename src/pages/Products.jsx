@@ -1,152 +1,185 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import './Home.css';
+import './About.css';
+import './Products.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const products = [
-  { 
-    name: 'Indian Turmeric', 
-    tag: 'Golden Radiance', 
-    img: '/images/turmeric.png', 
-    featured: true,
-    desc: 'Renowned for its warmth and aromatic presence, our turmeric is sourced from the finest farms.'
-  },
-  { 
-    name: 'Premium Red Chili', 
-    tag: 'Fiery & Intense', 
-    img: '/images/red-chili.png', 
-    desc: 'Hand-picked dried red chilies and ground powders, bursting with distinctive flavor and color.'
-  },
-  { 
-    name: 'Aromatic Coriander', 
-    tag: 'Subtle & Fresh', 
-    img: '/images/coriander-cumin.png', 
-    desc: 'Carefully curated coriander seeds and powder, offering a distinctive subtle aroma.'
-  },
-  { 
-    name: 'Cumin Seeds', 
-    tag: 'Earthly Warmth', 
-    img: '/images/coriander-cumin.png', 
-    featured: true,
-    desc: 'Fine selection of cumin seeds, essential for bringing the warmth of India to the global market.'
-  },
-  { 
-    name: 'Premium Spices Mix', 
-    tag: 'Handpicked Blend', 
-    img: '/images/hero-spices.png', 
-    desc: 'An array of aromatic spices curated to meet the diverse needs of the global food industry.'
-  },
-  { 
-    name: 'Custom Packaging', 
-    tag: 'Bespoke Services', 
-    img: '/images/packaging.png', 
-    desc: 'Every buyer has unique requirements. We provide personalized packing services tailored for you.'
-  },
+const IMG = '/images/products';
+
+// `inquiry` must match a Product Interest option on the Contact page
+const PRODUCTS = [
+  { name: 'Premium Spices', group: 'Spices', inquiry: 'Spices', img: `${IMG}/premium-spices.jpg`,
+    desc: 'An array of aromatic spices curated to meet the diverse needs of the global food industry.' },
+  { name: 'Turmeric', group: 'Spices', inquiry: 'Spices', img: `${IMG}/turmeric.jpg`,
+    desc: 'Renowned for its warmth and golden colour, sourced from the finest farms in India.' },
+  { name: 'Red Chili', group: 'Spices', inquiry: 'Spices', img: `${IMG}/red-chili.jpg`,
+    desc: 'Hand-picked dried red chillies and ground powders, rich in colour and heat.' },
+  { name: 'Coriander', group: 'Spices', inquiry: 'Spices', img: `${IMG}/coriander.jpg`,
+    desc: 'Carefully selected coriander seeds and powder with a fresh, subtle aroma.' },
+  { name: 'Cumin', group: 'Spices', inquiry: 'Spices', img: `${IMG}/cumin.jpg`,
+    desc: 'Fine cumin seeds, essential for bringing the warmth of India to the global market.' },
+  { name: 'Aromatic Spices', group: 'Spices', inquiry: 'Spices', img: `${IMG}/aromatic-spices.jpg`,
+    desc: 'Star anise, cardamom, peppercorns, cloves and more, whole and ground, true to origin.' },
+  { name: 'Food Stuffs', group: 'Food Stuffs', inquiry: 'Food Stuffs', img: `${IMG}/food-stuffs.jpg`,
+    desc: 'Pulses, lentils, beans and grains, cleaned, graded and packed for export.' },
+  { name: 'Handicrafts', group: 'Home & Crafts', inquiry: 'Handicrafts', img: `${IMG}/handicrafts.jpg`,
+    desc: 'Masks, cane and bamboo work and other pieces hand-made by Indian artisans.' },
+  { name: 'Pooja Articles', group: 'Home & Crafts', inquiry: 'Pooja Articles', img: `${IMG}/pooja-articles.jpg`,
+    desc: 'Thalis, diyas, lamps and ritual essentials for prayer and festive occasions.' },
+  { name: 'Decorative Articles', group: 'Home & Crafts', inquiry: 'Decorative Articles', img: `${IMG}/decorative-articles.jpg`,
+    desc: 'Vases, wall hangings and accent pieces that bring Indian craftsmanship into the home.' },
+  { name: 'Household Utensils', group: 'Home & Crafts', inquiry: 'Household Utensils', img: `${IMG}/household-utensils.jpg`,
+    desc: 'Traditional brass, copper and steel vessels for everyday kitchen and home use.' },
+  { name: 'Clay Articles', group: 'Home & Crafts', inquiry: 'Clay Articles', img: `${IMG}/clay-articles.jpg`,
+    desc: 'Terracotta pots, diyas and earthenware, shaped by hand from natural clay.' },
 ];
+
+const FILTERS = ['All', 'Spices', 'Food Stuffs', 'Home & Crafts'];
+
+// Hand-torn paper edge (deterministic)
+const tornPath = (() => {
+  let seed = 13;
+  const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  let d = 'M0 60 L0 24';
+  for (let x = 0; x <= 1440; x += 6 + rand() * 10) {
+    d += ` L${x.toFixed(1)} ${(14 + rand() * 16 + Math.sin(x / 90) * 4).toFixed(1)}`;
+  }
+  return d + ' L1440 22 L1440 60 Z';
+})();
 
 export default function Products() {
   const pageRef = useRef(null);
+  const [filter, setFilter] = useState('All');
+
+  const visible = useMemo(
+    () => (filter === 'All' ? PRODUCTS : PRODUCTS.filter((p) => p.group === filter)),
+    [filter],
+  );
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      tl.from('.page-hero .eyebrow', { opacity: 0, y: 20, duration: 0.8 }, 0.2)
-        .from('.page-hero__title-line', { y: '110%', duration: 1.2, stagger: 0.12 }, 0.4)
-        .from('.page-hero .body-lg', { opacity: 0, y: 30, duration: 1 }, 0.9);
-
-      gsap.from('.product-card', {
-        scrollTrigger: { trigger: '.product-showcase__grid', start: 'top 80%' },
-        opacity: 0, y: 60, stagger: 0.1, duration: 0.8, ease: 'power3.out'
-      });
-
-      gsap.from('.cta-section > .container > *', {
-        scrollTrigger: { trigger: '.cta-section', start: 'top 70%' },
-        opacity: 0, y: 40, stagger: 0.12, duration: 0.8, ease: 'power3.out'
+      gsap.fromTo('.ab-hero__bg', { scale: 1.06, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.8, ease: 'power2.out' });
+      gsap.fromTo('.ab-hero__content > *', { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.9, stagger: 0.12, delay: 0.25, ease: 'power3.out' });
+      gsap.utils.toArray('.ab-reveal').forEach((el) => {
+        gsap.from(el, {
+          scrollTrigger: { trigger: el, start: 'top 85%' },
+          opacity: 0, y: 40, duration: 0.9, ease: 'power3.out',
+        });
       });
     }, pageRef);
     return () => ctx.revert();
   }, []);
 
-  return (
-    <div className="page" ref={pageRef}>
+  // Gentle fade-in whenever the filter changes
+  useEffect(() => {
+    gsap.fromTo('.pr-card', { opacity: 0, y: 24 }, { opacity: 1, y: 0, duration: 0.6, stagger: 0.05, ease: 'power2.out' });
+  }, [filter]);
 
-      {/* ══ HERO ══════════════════════════════════════════ */}
-      <section className="page-hero section section--brown">
-        <div className="container">
-          <p className="eyebrow" style={{ marginBottom: 32 }}>Our Spice Portfolio</p>
-          <h1 className="display">
-            <span className="page-hero__title-line">Aromatic</span>
-            <span className="page-hero__title-line">& <em>Sourced.</em></span>
-          </h1>
-          <p className="body-lg" style={{ maxWidth: 520, marginTop: 32, opacity: 0.6 }}>
-            Explore the world of flavors with PARUL EXPORTS. Discover the essence of India's rich spice heritage through our carefully curated collection.
+  return (
+    <div className="pe-home ab-page pr-page" ref={pageRef}>
+      {/* ══ HERO ══════════════════════════════════════════════ */}
+      <section className="ab-hero">
+        <img className="ab-hero__bg" src={`${IMG}/products-hero.jpg`} alt="A heap of dried red chillies" />
+        <div className="ab-hero__shade" aria-hidden="true" />
+
+        <div className="ab-hero__content">
+          <p className="ab-hero__eyebrow">Our Products</p>
+          <h1 className="ab-hero__title">Aromatic<br />&amp; Sourced</h1>
+          <span className="ab-hero__ornament" aria-hidden="true"><i /><b /><i /></span>
+          <p className="ab-hero__lead">
+            Discover the essence of India’s rich heritage through our carefully curated collection of spices,
+            food stuffs and handcrafted goods.
           </p>
         </div>
+
+        <svg className="pe-hero__torn" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+          <path d={tornPath} className="pe-hero__torn-shadow" transform="translate(0 -3)" />
+          <path d={tornPath} className="pe-hero__torn-paper" />
+        </svg>
       </section>
 
-      {/* ══ MARQUEE ═══════════════════════════════════════ */}
-      <div className="marquee section section--olive">
-        <div className="marquee__track">
-          {['Turmeric', 'Red Chili', 'Coriander', 'Cumin', 'Black Pepper', 'Cardamom', 'Cinnamon', 'Cloves',
-            'Turmeric', 'Red Chili', 'Coriander', 'Cumin', 'Black Pepper', 'Cardamom', 'Cinnamon', 'Cloves'
-          ].map((item, i) => (
-            <span className="marquee__item" key={i}>{item}</span>
-          ))}
-        </div>
-      </div>
+      {/* ══ CATALOGUE ═════════════════════════════════════════ */}
+      <section className="pr-catalogue">
+        <div className="ab-wrap">
+          <div className="ab-head ab-reveal">
+            <p className="ab-eyebrow">The Collection</p>
+            <h2 className="ab-title">What We Export</h2>
+          </div>
 
-      {/* ══ PRODUCT GRID ═════════════════════════════════ */}
-      <section className="product-showcase section section--brown">
-        <div className="container">
-          <p className="eyebrow" style={{ marginBottom: 12 }}>Indian Spices</p>
-          <h2 className="heading-lg">Our <em>Collections</em></h2>
-          <div className="product-showcase__grid">
-            {products.map((p, i) => (
-              <div className={`product-card${p.featured ? ' product-card--featured' : ''}`} key={i}>
-                <div className="product-card__bg">
-                   <img src={p.img} alt={p.name} style={{ width: '100%', height: '100%', objectFit: 'cover' }} />
+          <div className="pr-filters" role="tablist" aria-label="Filter products">
+            {FILTERS.map((f) => {
+              const count = f === 'All' ? PRODUCTS.length : PRODUCTS.filter((p) => p.group === f).length;
+              return (
+                <button
+                  key={f}
+                  type="button"
+                  role="tab"
+                  aria-selected={filter === f}
+                  className={`pr-filter${filter === f ? ' is-active' : ''}`}
+                  onClick={() => setFilter(f)}
+                >
+                  {f} <span>{count}</span>
+                </button>
+              );
+            })}
+          </div>
+
+          <div className="pr-grid">
+            {visible.map((p) => (
+              <article className="pr-card" key={p.name}>
+                <div className="pr-card__media">
+                  <img src={p.img} alt={p.name} loading="lazy" />
                 </div>
-                <div className="product-card__overlay" />
-                <div className="product-card__arrow">↗</div>
-                <div className="product-card__content">
-                  <div className="product-card__tag">{p.tag}</div>
-                  <div className="product-card__name">{p.name}</div>
-                  <div style={{ fontSize: '0.8rem', opacity: 0.7, marginTop: 10, maxWidth: '300px' }}>{p.desc}</div>
+                <div className="pr-card__body">
+                  <p className="pr-card__group">{p.group}</p>
+                  <h3 className="pr-card__name">{p.name}</h3>
+                  <p className="pr-card__desc">{p.desc}</p>
+                  <Link to={`/contact?product=${encodeURIComponent(p.inquiry)}`} className="pr-card__link">
+                    Enquire <span aria-hidden="true">→</span>
+                  </Link>
                 </div>
-              </div>
+              </article>
             ))}
           </div>
         </div>
       </section>
 
-      {/* ══ CTA ══════════════════════════════════════════ */}
-      <section className="cta-section section section--olive">
-        <div className="container">
-          <p className="eyebrow" style={{ marginBottom: 24 }}>Partner With Us</p>
-          <h2 className="heading-xl cta-section__title">
-            Build your<br /><em>legacy with us.</em>
-          </h2>
-          <p className="body-text cta-section__desc">
-            Whether you're a food manufacturer, wholesaler, or retailer, we invite you to experience the difference that PARUL EXPORTS can bring to your business.
-          </p>
-          <Link to="/contact" className="btn">
-            <span>Get Started</span>
-            <span className="btn-arrow">→</span>
-          </Link>
+      {/* ══ PACKAGING ═════════════════════════════════════════ */}
+      <section className="pr-pack">
+        <div className="ab-wrap pr-pack__grid">
+          <div className="pr-pack__media ab-reveal">
+            <img src="/images/packaging.png" alt="Packed spice sacks ready for export" loading="lazy" />
+          </div>
+          <div className="pr-pack__text ab-reveal">
+            <p className="ab-eyebrow pr-eyebrow-left">Bespoke Services</p>
+            <h2 className="ab-title">Custom Packaging</h2>
+            <p className="pr-pack__body">
+              Every buyer has unique requirements. We provide personalised packing services, from bulk export
+              sacks to private-label retail packs, tailored to your market.
+            </p>
+            <Link to="/contact" className="ab-link">Discuss your requirement <span aria-hidden="true">→</span></Link>
+          </div>
         </div>
       </section>
 
-      {/* ══ FOOTER ═══════════════════════════════════════ */}
-      <footer className="footer section section--brown">
-        <div className="container">
-          <div className="footer__inner">
-            <span className="footer__brand"><em>Parul</em> Exports</span>
-            <span className="footer__copy">© 2026 All rights reserved</span>
-          </div>
+      {/* ══ CTA ═══════════════════════════════════════════════ */}
+      <section className="pr-cta">
+        <div className="ab-wrap ab-reveal">
+          <p className="ab-eyebrow">Partner With Us</p>
+          <h2 className="ab-title">Build your legacy with us.</h2>
+          <p className="pr-cta__text">
+            Whether you’re a food manufacturer, wholesaler, or retailer, we invite you to experience the difference
+            that Parul Exports can bring to your business.
+          </p>
+          <Link to="/contact" className="pr-cta__btn">Get a Quote <span aria-hidden="true">→</span></Link>
+
         </div>
-      </footer>
+      </section>
     </div>
   );
 }

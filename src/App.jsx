@@ -10,9 +10,6 @@ import './App.css';
 function NavWrapper() {
   const location = useLocation();
 
-  const isAbout = location.pathname === '/about';
-  const activeColor = isAbout ? '#3D4A2C' : '#C02509'; // Switch to Olive on About page
-
   return (
     <PillNav
       logo="/images/logo.png"
@@ -24,14 +21,6 @@ function NavWrapper() {
         { label: 'Contact', href: '/contact' }
       ]}
       activeHref={location.pathname}
-      className="custom-nav"
-      ease="power2.easeOut"
-      baseColor="#F5F0EB"
-      pillColor={activeColor}
-      hoveredPillTextColor={activeColor}
-      pillTextColor="#F5F0EB"
-      theme="light"
-      initialLoadAnimation={true}
     />
   );
 }

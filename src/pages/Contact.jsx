@@ -1,138 +1,263 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import './Home.css';
+import './About.css';
+import './Contact.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
+const EMAIL = 'info@parulexports.com';
+const PHONES = [
+  { label: '+91 98204 37298', href: 'tel:+919820437298' },
+  { label: '+91 98197 55856', href: 'tel:+919819755856' },
+];
+const MAP_QUERY = encodeURIComponent('Karmastambh Industrial Estate, LBS Road, Vikhroli West, Mumbai 400083, India');
+const DIRECTIONS = `https://www.google.com/maps/dir/?api=1&destination=${MAP_QUERY}`;
+
+const PRODUCTS = [
+  'Spices', 'Food Stuffs', 'Handicrafts', 'Pooja Articles',
+  'Decorative Articles', 'Household Utensils', 'Clay Articles', 'Other',
+];
+
+// Hand-torn paper edge (deterministic)
+const tornPath = (() => {
+  let seed = 9;
+  const rand = () => ((seed = (seed * 9301 + 49297) % 233280) / 233280);
+  let d = 'M0 60 L0 24';
+  for (let x = 0; x <= 1440; x += 6 + rand() * 10) {
+    d += ` L${x.toFixed(1)} ${(14 + rand() * 16 + Math.sin(x / 90) * 4).toFixed(1)}`;
+  }
+  return d + ' L1440 22 L1440 60 Z';
+})();
+
+const ICONS = {
+  phone: <path d="M5 3h3.5l1.8 4.6-2.4 1.5a12 12 0 0 0 6 6l1.5-2.4L20 14.5V18a2 2 0 0 1-2.2 2A16 16 0 0 1 3 5.2 2 2 0 0 1 5 3Z" />,
+  mail: <><rect x="3" y="5" width="18" height="14" rx="2" /><path d="m3.5 6.5 8.5 6.5 8.5-6.5" /></>,
+  pin: <><path d="M12 22s7-6.2 7-12a7 7 0 1 0-14 0c0 5.8 7 12 7 12Z" /><circle cx="12" cy="10" r="2.6" /></>,
+  clock: <><circle cx="12" cy="12" r="9" /><path d="M12 7v5l3 2" /></>,
+  arrow: <path d="M5 12h14M13 6l6 6-6 6" />,
+  check: <path d="m5 12.5 4.5 4.5L19 7.5" />,
+  copy: <><rect x="9" y="9" width="11" height="11" rx="2" /><path d="M5 15V6a2 2 0 0 1 2-2h9" /></>,
+};
+const Icon = ({ name }) => <svg viewBox="0 0 24 24" aria-hidden="true" className="ct-ico">{ICONS[name]}</svg>;
+
+const EMPTY = { name: '', company: '', email: '', phone: '', product: '', message: '' };
+
 export default function Contact() {
   const pageRef = useRef(null);
+  // Pre-select the product when arriving from a product's "Enquire" link (?product=…)
+  const [form, setForm] = useState(() => {
+    const q = new URLSearchParams(window.location.search).get('product');
+    return { ...EMPTY, product: PRODUCTS.includes(q) ? q : '' };
+  });
+  const [errors, setErrors] = useState({});
+  const [sent, setSent] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   useEffect(() => {
     const ctx = gsap.context(() => {
-      const tl = gsap.timeline({ defaults: { ease: 'power3.out' } });
-      tl.from('.page-hero .eyebrow', { opacity: 0, y: 20, duration: 0.8 }, 0.2)
-        .from('.page-hero__title-line', { y: '110%', duration: 1.2, stagger: 0.12 }, 0.4);
-
-      gsap.from('.contact-form .form-group', {
-        scrollTrigger: { trigger: '.contact-form', start: 'top 80%' },
-        opacity: 0, y: 30, stagger: 0.08, duration: 0.6, ease: 'power3.out'
-      });
-      gsap.from('.contact-form .btn', {
-        scrollTrigger: { trigger: '.contact-form', start: 'top 80%' },
-        opacity: 0, y: 20, duration: 0.6, delay: 0.5, ease: 'power3.out'
-      });
-      gsap.from('.contact-details__block', {
-        scrollTrigger: { trigger: '.contact-details', start: 'top 80%' },
-        opacity: 0, x: 50, stagger: 0.12, duration: 0.8, ease: 'power3.out'
+      gsap.fromTo('.ab-hero__bg', { scale: 1.06, opacity: 0 }, { scale: 1, opacity: 1, duration: 1.8, ease: 'power2.out' });
+      gsap.fromTo('.ab-hero__content > *', { opacity: 0, y: 24 },
+        { opacity: 1, y: 0, duration: 0.9, stagger: 0.12, delay: 0.25, ease: 'power3.out' });
+      gsap.utils.toArray('.ab-reveal').forEach((el) => {
+        gsap.from(el, {
+          scrollTrigger: { trigger: el, start: 'top 85%' },
+          opacity: 0, y: 40, duration: 0.9, ease: 'power3.out',
+        });
       });
     }, pageRef);
     return () => ctx.revert();
   }, []);
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    const btn = e.target.querySelector('.btn');
-    gsap.to(btn, {
-      scale: 0.95, duration: 0.1, yoyo: true, repeat: 1, onComplete: () => {
-        btn.querySelector('span:first-child').textContent = '✓ Inquiry Sent';
-        gsap.fromTo(btn, { scale: 0.95 }, { scale: 1, duration: 0.4, ease: 'elastic.out(1, 0.5)' });
-        setTimeout(() => {
-          btn.querySelector('span:first-child').textContent = 'Send Message';
-          e.target.reset();
-        }, 3000);
-      }
-    });
+  const update = (e) => {
+    const { name, value } = e.target;
+    setForm((f) => ({ ...f, [name]: value }));
+    if (errors[name]) setErrors((er) => ({ ...er, [name]: undefined }));
   };
 
+  const validate = () => {
+    const er = {};
+    if (!form.name.trim()) er.name = 'Please enter your name.';
+    if (!form.email.trim()) er.email = 'Please enter your email.';
+    else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) er.email = 'Please enter a valid email address.';
+    if (!form.message.trim()) er.message = 'Please tell us a little about your requirement.';
+    return er;
+  };
+
+  // No backend yet: open the visitor's email app with the inquiry pre-filled.
+  const handleSubmit = (e) => {
+    e.preventDefault();
+    const er = validate();
+    setErrors(er);
+    const firstError = Object.keys(er)[0];
+    if (firstError) {
+      document.getElementById(`ct-${firstError}`)?.focus();
+      return;
+    }
+    const subject = `Export inquiry${form.product ? ` – ${form.product}` : ''} from ${form.name}`;
+    const lines = [`Name: ${form.name}`];
+    if (form.company) lines.push(`Company: ${form.company}`);
+    lines.push(`Email: ${form.email}`);
+    if (form.phone) lines.push(`Phone: ${form.phone}`);
+    if (form.product) lines.push(`Product interest: ${form.product}`);
+    lines.push('', form.message);
+    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+    setSent(true);
+  };
+
+  const copyEmail = async () => {
+    try {
+      await navigator.clipboard.writeText(EMAIL);
+      setCopied(true);
+      setTimeout(() => setCopied(false), 1800);
+    } catch {
+      window.location.href = `mailto:${EMAIL}`;
+    }
+  };
+
+  const field = (name, label, props = {}) => (
+    <div className={`ct-field${errors[name] ? ' has-error' : ''}`}>
+      <label htmlFor={`ct-${name}`}>
+        {label}
+      </label>
+      <input
+        id={`ct-${name}`}
+        name={name}
+        value={form[name]}
+        onChange={update}
+        aria-invalid={!!errors[name]}
+        aria-describedby={errors[name] ? `ct-${name}-err` : undefined}
+        {...props}
+      />
+      {errors[name] && <p className="ct-error" id={`ct-${name}-err`}>{errors[name]}</p>}
+    </div>
+  );
+
   return (
-    <div className="page" ref={pageRef}>
+    <div className="pe-home ab-page ct-page" ref={pageRef}>
+      {/* ══ HERO ══════════════════════════════════════════════ */}
+      <section className="ab-hero ct-hero">
+        <img
+          className="ab-hero__bg"
+          src="/images/red-chili.png"
+          alt="Dried red chillies and chilli flakes on a slate board"
+        />
+        <div className="ab-hero__shade" aria-hidden="true" />
 
-      {/* ══ HERO ══════════════════════════════════════════ */}
-      <section className="page-hero section section--olive">
-        <div className="container">
-          <p className="eyebrow" style={{ marginBottom: 32 }}>Global Reach</p>
-          <h1 className="display">
-            <span className="page-hero__title-line">Let's Build a</span>
-            <span className="page-hero__title-line"><em>Flavorful</em> Future.</span>
-          </h1>
+        <div className="ab-hero__content">
+          <p className="ab-hero__eyebrow">Contact Us</p>
+          <h1 className="ab-hero__title">Let’s Build a<br />Flavorful Future</h1>
+          <span className="ab-hero__ornament" aria-hidden="true"><i /><b /><i /></span>
+          <p className="ab-hero__lead">
+            Speak with our export team about sourcing, custom packing and shipping to your market.
+          </p>
         </div>
+
+        <svg className="pe-hero__torn" viewBox="0 0 1440 60" preserveAspectRatio="none" aria-hidden="true">
+          <path d={tornPath} className="pe-hero__torn-shadow" transform="translate(0 -3)" />
+          <path d={tornPath} className="pe-hero__torn-paper" />
+        </svg>
       </section>
 
-      {/* ══ MARQUEE ═══════════════════════════════════════ */}
-      <div className="marquee section" style={{ background: 'var(--cream)', color: 'var(--brown)' }}>
-        <div className="marquee__track">
-          {['Mumbai', 'Global Trade', 'Star Export House', 'Sustainability', 'Quality Sourcing', 'Custom Packing',
-            'Mumbai', 'Global Trade', 'Star Export House', 'Sustainability', 'Quality Sourcing', 'Custom Packing'
-          ].map((item, i) => (
-            <span className="marquee__item" key={i}>{item}</span>
-          ))}
-        </div>
-      </div>
+      {/* ══ CONTACT ═══════════════════════════════════════════ */}
+      <section className="ct-main">
+        <div className="ab-wrap ct-main__grid">
+          {/* Details */}
+          <div className="ct-details ab-reveal">
+            <p className="ab-eyebrow ct-eyebrow-left">Get in Touch</p>
+            <h2 className="ab-title">Join us on our journey.</h2>
+            <p className="ct-details__intro">
+              Share your requirement and our team will get back to you with product details, specifications and pricing.
+            </p>
 
-      {/* ══ CONTACT BODY ═════════════════════════════════ */}
-      <section className="contact-section section section--cream">
-        <div className="container split">
-          <div>
-            <p className="eyebrow" style={{ marginBottom: 20 }}>Partner Inquiry</p>
-            <h2 className="heading-md" style={{ marginBottom: 40 }}>
-              Join us on our<br /><em>journey.</em>
-            </h2>
-            <form className="contact-form" onSubmit={handleSubmit}>
-              <div className="form-row">
-                <div className="form-group">
-                  <label htmlFor="name">Full Name</label>
-                  <input type="text" id="name" placeholder="John Doe" required />
-                </div>
-                <div className="form-group">
-                  <label htmlFor="email">Email</label>
-                  <input type="email" id="email" placeholder="trade@company.com" required />
-                </div>
+            <dl className="ct-list">
+              <div className="ct-list__row">
+                <dt><Icon name="phone" />Phone</dt>
+                <dd>{PHONES.map((p) => <a key={p.href} href={p.href}>{p.label}</a>)}</dd>
               </div>
-              <div className="form-group">
-                <label htmlFor="subject">Packing Requirements</label>
-                <input type="text" id="subject" placeholder="Custom packing, bulk export..." />
+              <div className="ct-list__row">
+                <dt><Icon name="mail" />Email</dt>
+                <dd>
+                  <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+                  <button type="button" className={`ct-mini${copied ? ' is-done' : ''}`} onClick={copyEmail}>
+                    <Icon name={copied ? 'check' : 'copy'} /> {copied ? 'Copied' : 'Copy'}
+                  </button>
+                </dd>
               </div>
-              <div className="form-group">
-                <label htmlFor="message">How can we help?</label>
-                <textarea id="message" placeholder="Tell us about your unique requirements..." required />
+              <div className="ct-list__row">
+                <dt><Icon name="pin" />Head Office</dt>
+                <dd>
+                  <address>Gd5 Karmastambh Industrial Estate,<br />LBS Road, Vikhroli West,<br />Mumbai 400083, India</address>
+                  <a href={DIRECTIONS} target="_blank" rel="noreferrer" className="ct-mini">
+                    Get directions <Icon name="arrow" />
+                  </a>
+                </dd>
               </div>
-              <button type="submit" className="btn btn--dark" style={{ alignSelf: 'flex-start' }}>
-                <span>Send Inquiry</span>
-                <span className="btn-arrow">→</span>
-              </button>
-            </form>
+              <div className="ct-list__row">
+                <dt><Icon name="clock" />Hours</dt>
+                <dd><span>Monday – Friday</span><span>9:00 AM – 6:00 PM IST</span></dd>
+              </div>
+            </dl>
           </div>
 
-          <div className="contact-details">
-            <div className="contact-details__block">
-              <h4>Email</h4>
-              <p>info@parulexports.com</p>
-            </div>
-            <div className="contact-details__block">
-              <h4>Direct Line</h4>
-              <p>+91 98765 43210</p>
-            </div>
-            <div className="contact-details__block">
-              <h4>Headquarters</h4>
-              <p>Mumbai, Maharashtra<br />India</p>
-            </div>
-            <div className="contact-details__block">
-              <h4>Office Hours</h4>
-              <p>Mon — Fri<br />9:00 AM — 6:00 PM IST</p>
-            </div>
+          {/* Form */}
+          <div className="ct-form-card ab-reveal">
+            {sent ? (
+              <div className="ct-sent" role="status">
+                <span className="ct-sent__icon"><Icon name="check" /></span>
+                <h3>Your inquiry is ready to send</h3>
+                <p>
+                  We have opened your email app with the details filled in. Just press <strong>Send</strong>.
+                  If nothing opened, email us at <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+                </p>
+                <button type="button" className="ab-link" onClick={() => { setSent(false); setForm(EMPTY); }}>
+                  Start a new inquiry <span aria-hidden="true">→</span>
+                </button>
+              </div>
+            ) : (
+              <form className="ct-form" onSubmit={handleSubmit} noValidate>
+                <p className="ct-form__title">Send an Inquiry</p>
+
+                <div className="ct-row">
+                  {field('name', 'Full Name *', { type: 'text', autoComplete: 'name' })}
+                  {field('email', 'Email *', { type: 'email', autoComplete: 'email' })}
+                </div>
+                <div className="ct-row">
+                  {field('company', 'Company', { type: 'text', autoComplete: 'organization' })}
+                  {field('phone', 'Phone', { type: 'tel', autoComplete: 'tel' })}
+                </div>
+                <div className="ct-field">
+                  <label htmlFor="ct-product">Product Interest</label>
+                  <select id="ct-product" name="product" value={form.product} onChange={update}>
+                    <option value="">Select a category</option>
+                    {PRODUCTS.map((p) => <option key={p} value={p}>{p}</option>)}
+                  </select>
+                </div>
+
+                <div className={`ct-field${errors.message ? ' has-error' : ''}`}>
+                  <label htmlFor="ct-message">Message *</label>
+                  <textarea
+                    id="ct-message"
+                    name="message"
+                    rows={4}
+                    value={form.message}
+                    onChange={update}
+                    placeholder="Products, quantities, packing needs…"
+                    aria-invalid={!!errors.message}
+                    aria-describedby={errors.message ? 'ct-message-err' : undefined}
+                  />
+                  {errors.message && <p className="ct-error" id="ct-message-err">{errors.message}</p>}
+                </div>
+
+                <button type="submit" className="ct-submit">
+                  Send Inquiry <Icon name="arrow" />
+                </button>
+              </form>
+            )}
           </div>
         </div>
       </section>
-
-      {/* ══ FOOTER ═══════════════════════════════════════ */}
-      <footer className="footer section section--brown">
-        <div className="container">
-          <div className="footer__inner">
-            <span className="footer__brand"><em>Parul</em> Exports</span>
-            <span className="footer__copy">© 2026 All rights reserved</span>
-          </div>
-        </div>
-      </footer>
     </div>
   );
 }
