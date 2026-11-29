@@ -287,3 +287,14 @@
   .pe-seal { margin-top: 34px; }
   .pe-seal__line { width: 52px; }
 }
+
+/* ─── Phones: natural-size torn edge + better photo crop ──── */
+@media (max-width: 760px) {
+  /* keep the tear's teeth at desktop scale instead of squeezing 1440px into the phone width */
+  .pe-hero__torn {
+    width: 260%;
+    height: 36px;
+  }
+  /* show the red chillies + cloves in the narrow frame */
+  .pe-hero__bg { object-position: 4% 50%; }
+}

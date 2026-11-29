@@ -441,3 +441,13 @@ a.f-item__value:hover { color: var(--f-gold); }
   .footer-cta-strip__actions { flex-direction: column; width: 100%; }
   .f-btn { width: 100%; justify-content: center; white-space: nowrap; }
 }
+
+/* ─── Phones: natural-size torn edge on the footer too ───── */
+@media (max-width: 760px) {
+  .site-footer { overflow-x: clip; }
+  .footer-torn {
+    width: 260%;
+    height: 32px;
+    top: -31px;
+  }
+}
