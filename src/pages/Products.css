@@ -257,3 +257,13 @@
   .pr-grid { grid-template-columns: 1fr; }
   .pr-filter { padding: 10px 16px; font-size: 0.74rem; }
 }
+
+/* ─── Phones: tidy 2 × 2 filter grid ─────────────────────── */
+@media (max-width: 560px) {
+  .pr-filters {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+  }
+  .pr-filter { justify-content: center; padding: 12px 8px; font-size: 0.72rem; letter-spacing: 0.12em; }
+}

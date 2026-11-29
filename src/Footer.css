@@ -435,3 +435,9 @@ a.f-item__value:hover { color: var(--f-gold); }
   .footer-bottom { flex-direction: column; text-align: center; }
   .footer-legal { flex-wrap: wrap; justify-content: center; gap: 14px 22px; }
 }
+
+/* ─── Phones: full-width stacked CTA buttons ─────────────── */
+@media (max-width: 600px) {
+  .footer-cta-strip__actions { flex-direction: column; width: 100%; }
+  .f-btn { width: 100%; justify-content: center; white-space: nowrap; }
+}
