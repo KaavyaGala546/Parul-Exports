@@ -1,13 +1,13 @@
 import { useEffect, useRef, useState } from 'react';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import { EMAIL, mailtoLink } from '../contactInfo';
 import './Home.css';
 import './About.css';
 import './Contact.css';
 
 gsap.registerPlugin(ScrollTrigger);
 
-const EMAIL = 'info@parulexports.com';
 const PHONES = [
   { label: '+91 98204 37298', href: 'tel:+919820437298' },
   { label: '+91 98197 55856', href: 'tel:+919819755856' },
@@ -102,7 +102,7 @@ export default function Contact() {
     if (form.phone) lines.push(`Phone: ${form.phone}`);
     if (form.product) lines.push(`Product interest: ${form.product}`);
     lines.push('', form.message);
-    window.location.href = `mailto:${EMAIL}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(lines.join('\n'))}`;
+    window.location.href = mailtoLink({ subject, body: lines.join('\n') });
     setSent(true);
   };
 
@@ -112,7 +112,7 @@ export default function Contact() {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      window.location.href = `mailto:${EMAIL}`;
+      window.location.href = mailtoLink();
     }
   };
 
@@ -179,7 +179,7 @@ export default function Contact() {
               <div className="ct-list__row">
                 <dt><Icon name="mail" />Email</dt>
                 <dd>
-                  <a href={`mailto:${EMAIL}`}>{EMAIL}</a>
+                  <a href={mailtoLink()}>{EMAIL}</a>
                   <button type="button" className={`ct-mini${copied ? ' is-done' : ''}`} onClick={copyEmail}>
                     <Icon name={copied ? 'check' : 'copy'} /> {copied ? 'Copied' : 'Copy'}
                   </button>
@@ -196,7 +196,7 @@ export default function Contact() {
               </div>
               <div className="ct-list__row">
                 <dt><Icon name="clock" />Hours</dt>
-                <dd><span>Monday – Friday</span><span>9:00 AM – 6:00 PM IST</span></dd>
+                <dd><span>Monday – Saturday</span><span>11:00 AM – 8:00 PM IST</span></dd>
               </div>
             </dl>
           </div>
@@ -209,7 +209,7 @@ export default function Contact() {
                 <h3>Your inquiry is ready to send</h3>
                 <p>
                   We have opened your email app with the details filled in. Just press <strong>Send</strong>.
-                  If nothing opened, email us at <a href={`mailto:${EMAIL}`}>{EMAIL}</a>.
+                  If nothing opened, email us at <a href={mailtoLink()}>{EMAIL}</a>.
                 </p>
                 <button type="button" className="ab-link" onClick={() => { setSent(false); setForm(EMPTY); }}>
                   Start a new inquiry <span aria-hidden="true">→</span>

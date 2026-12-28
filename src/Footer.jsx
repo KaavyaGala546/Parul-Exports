@@ -1,8 +1,8 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
+import { EMAIL, mailtoLink } from './contactInfo';
 import './Footer.css';
 
-const EMAIL = 'info@parulexports.com';
 const PHONES = [
   { label: '+91 98204 37298', href: 'tel:+919820437298' },
   { label: '+91 98197 55856', href: 'tel:+919819755856' },
@@ -43,7 +43,7 @@ export default function Footer() {
       setCopied(true);
       setTimeout(() => setCopied(false), 1800);
     } catch {
-      window.location.href = `mailto:${EMAIL}`;
+      window.location.href = mailtoLink();
     }
   };
 
@@ -120,7 +120,7 @@ export default function Footer() {
               <div>
                 <span className="f-item__label">Email</span>
                 <span className="f-item__inline">
-                  <a href={`mailto:${EMAIL}`} className="f-item__value">{EMAIL}</a>
+                  <a href={mailtoLink()} className="f-item__value">{EMAIL}</a>
                   <button type="button" className={`f-copy${copied ? ' is-done' : ''}`} onClick={copyEmail}
                     aria-label={copied ? 'Email copied' : 'Copy email address'}>
                     <Svg>{copied ? I.check : I.copy}</Svg>

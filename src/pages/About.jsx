@@ -18,9 +18,9 @@ const values = ['Authentic', 'Sustainable', 'Premium', 'Trusted', 'Global', 'Art
 
 const expertise = [
   {
-    title: 'Expertise in Sourcing Chillis',
-    img: '/images/bst/sourcing.jpg',
-    alt: 'Sourcing chillis',
+    title: 'Expertise in Sourcing of Spices',
+    img: '/images/products/premium-spices.jpg',
+    alt: 'Market display of whole and ground Indian spices',
     text: "Parul Exports' strategic sourcing team plays an integral role in delivering unprecedented value to our customers. Our sourcing capabilities of versatile IPM chillies & Non-IPM chillies alike; procuring directly from farmers, farm-gates, regional dealers, agri-markets etc., we are able to deliver best value measured in service, price & quality.",
   },
   {
@@ -31,8 +31,8 @@ const expertise = [
   },
   {
     title: 'IPM Contract Farming',
-    img: '/images/bst/farming.jpg',
-    alt: 'Contract farming',
+    img: '/images/farm.png',
+    alt: 'Farmers harvesting chillies in terraced fields at sunrise',
     text: 'With growing consciousness for sustainable food production, the need for holistic farming practices has grown in the last decade or so. With a hold of about 2,100 farmers and annual yield capacity of about 20,000 Tons, we can effortlessly provide food-safe, traceable, sustainable and reliable IPM Contract Farming Services to our clients.',
   },
 ];
@@ -129,7 +129,7 @@ export default function About() {
           </div>
 
           <div className="pe-about__media ab-reveal">
-            <img src="/images/farm.png" alt="Farmers harvesting chillies in terraced fields at sunrise" />
+            <img src="/images/coriander-cumin.png" alt="Bowls of coriander and cumin seeds on dark wood" />
             <div className="ab-seal" role="img" aria-label="30 years in exports">
               <span className="ab-seal__num">30</span>
               <span className="ab-seal__txt">Years in<br />Exports</span>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { gsap } from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
+import FoodIcon from './FoodIcon';
 import './Home.css';
 import './About.css';
 import './Products.css';
@@ -10,6 +11,7 @@ gsap.registerPlugin(ScrollTrigger);
 
 const IMG = '/images/products';
 
+// Each product has a photo (`img`) or, until there is one, a line drawing (`icon`).
 // `inquiry` must match a Product Interest option on the Contact page
 const PRODUCTS = [
   { name: 'Premium Spices', group: 'Spices', inquiry: 'Spices', img: `${IMG}/premium-spices.jpg`,
@@ -24,8 +26,36 @@ const PRODUCTS = [
     desc: 'Fine cumin seeds, essential for bringing the warmth of India to the global market.' },
   { name: 'Aromatic Spices', group: 'Spices', inquiry: 'Spices', img: `${IMG}/aromatic-spices.jpg`,
     desc: 'Star anise, cardamom, peppercorns, cloves and more, whole and ground, true to origin.' },
+  { name: 'Blended Spices', group: 'Spices', inquiry: 'Spices', img: '/images/hero-spices.png',
+    desc: 'Ready-to-use Indian masala blends, mixed for balanced flavour and aroma.' },
   { name: 'Food Stuffs', group: 'Food Stuffs', inquiry: 'Food Stuffs', img: `${IMG}/food-stuffs.jpg`,
     desc: 'Pulses, lentils, beans and grains, cleaned, graded and packed for export.' },
+  { name: 'Pickles', group: 'Food Stuffs', inquiry: 'Food Stuffs', icon: 'pickles',
+    desc: 'Traditional Indian pickles in a range of regional flavours.' },
+  { name: 'Chutneys', group: 'Food Stuffs', inquiry: 'Food Stuffs', icon: 'chutney',
+    desc: 'Sweet, tangy and spicy chutneys for the table and for cooking.' },
+  { name: 'Bakery Products', group: 'Food Stuffs', inquiry: 'Food Stuffs', icon: 'bakery',
+    desc: 'Biscuits, rusks and other baked goods packed for export.' },
+  { name: 'Namkeens', group: 'Food Stuffs', inquiry: 'Food Stuffs', icon: 'namkeen',
+    desc: 'Crisp, savoury Indian snacks and mixes for every taste.' },
+  { name: 'FMCG Products', group: 'Food Stuffs', inquiry: 'Food Stuffs', icon: 'fmcg',
+    desc: 'Everyday packaged consumer goods sourced from India.' },
+  { name: 'Edible Oils', group: 'Food Stuffs', inquiry: 'Food Stuffs', icon: 'oil',
+    desc: 'Cooking oils for retail, wholesale and food service buyers.' },
+  { name: 'Indian Grocery Items', group: 'Food Stuffs', inquiry: 'Food Stuffs', icon: 'grocery',
+    desc: 'Indian kitchen staples for grocers and wholesalers overseas.' },
+  { name: 'Fruit Pulps', group: 'Food Stuffs', inquiry: 'Food Stuffs', icon: 'pulp',
+    desc: 'Indian fruit pulps for beverages, desserts and food processing.' },
+  { name: 'Jaggery Products', group: 'Food Stuffs', inquiry: 'Food Stuffs', icon: 'jaggery',
+    desc: 'Traditional Indian jaggery in a choice of forms.' },
+  { name: 'Tea & Tea Premix', group: 'Food Stuffs', inquiry: 'Food Stuffs', icon: 'tea',
+    desc: 'Indian teas and convenient premixes, ready to brew or stir.' },
+  { name: 'Coffee & Coffee Premix', group: 'Food Stuffs', inquiry: 'Food Stuffs', icon: 'coffee',
+    desc: 'Coffees and easy-to-prepare premixes for home and food service.' },
+  { name: 'Carbonated Beverages', group: 'Food Stuffs', inquiry: 'Food Stuffs', icon: 'soda',
+    desc: 'Fizzy soft drinks and refreshing Indian flavours.' },
+  { name: 'Indian Sweets', group: 'Food Stuffs', inquiry: 'Food Stuffs', icon: 'sweets',
+    desc: 'Classic Indian mithai for festivals, gifting and every day.' },
   { name: 'Handicrafts', group: 'Home & Crafts', inquiry: 'Handicrafts', img: `${IMG}/handicrafts.jpg`,
     desc: 'Masks, cane and bamboo work and other pieces hand-made by Indian artisans.' },
   { name: 'Pooja Articles', group: 'Home & Crafts', inquiry: 'Pooja Articles', img: `${IMG}/pooja-articles.jpg`,
@@ -146,7 +176,7 @@ function ProductCarousel({ items }) {
             aria-label={`${i + 1} of ${items.length}: ${p.name}`}
           >
             <div className="pr-card__media">
-              <img src={p.img} alt={p.name} loading="lazy" />
+              {p.img ? <img src={p.img} alt={p.name} loading="lazy" /> : <FoodIcon name={p.icon} />}
             </div>
             <div className="pr-card__body">
               <p className="pr-card__group">{p.group}</p>
@@ -215,7 +245,7 @@ export default function Products() {
     <div className="pe-home ab-page pr-page" ref={pageRef}>
       {/* ══ HERO ══════════════════════════════════════════════ */}
       <section className="ab-hero">
-        <img className="ab-hero__bg" src={`${IMG}/products-hero.jpg`} alt="A heap of dried red chillies" />
+        <img className="ab-hero__bg" src={`${IMG}/premium-spices.jpg`} alt="Market display of colourful whole and ground Indian spices" />
         <div className="ab-hero__shade" aria-hidden="true" />
 
         <div className="ab-hero__content">
